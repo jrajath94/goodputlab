@@ -56,12 +56,8 @@ def queue_signal(metrics_text: str) -> tuple[int, int]:
     server legitimately exposes no samples yet.
     """
     parsed = parse_prometheus(metrics_text)
-    waiting = sum(
-        v for k, v in parsed.items() if k.startswith(VLLM_NUM_REQUESTS_WAITING)
-    )
-    running = sum(
-        v for k, v in parsed.items() if k.startswith(VLLM_NUM_REQUESTS_RUNNING)
-    )
+    waiting = sum(v for k, v in parsed.items() if k.startswith(VLLM_NUM_REQUESTS_WAITING))
+    running = sum(v for k, v in parsed.items() if k.startswith(VLLM_NUM_REQUESTS_RUNNING))
     return int(waiting), int(running)
 
 
@@ -193,9 +189,7 @@ async def run_experiment(
     async with httpx.AsyncClient() as client:
         for phase in phases:
             stop = asyncio.Event()
-            traffic = asyncio.create_task(
-                _fire_phase(client, base_url, phase, stop, status_counts)
-            )
+            traffic = asyncio.create_task(_fire_phase(client, base_url, phase, stop, status_counts))
             # End ticking slightly before the traffic deadline so the
             # final in-flight requests drain inside the client context —
             # a tick that outlives the phase can otherwise observe the
@@ -227,8 +221,13 @@ async def run_experiment(
                     replicas = max(1, replicas + d.delta)
                 records.append(
                     tick_record(
-                        time.time(), phase.name, waiting, running,
-                        replicas, d.delta, d.reason,
+                        time.time(),
+                        phase.name,
+                        waiting,
+                        running,
+                        replicas,
+                        d.delta,
+                        d.reason,
                     )
                 )
                 await asyncio.sleep(tick_s)

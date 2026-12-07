@@ -21,8 +21,7 @@ SENTINEL_SOURCE = REPO_ROOT / "tests" / "sentinel.py"
 def _read_sentinel_source() -> str:
     """Load tests/sentinel.py as text. Fails loudly if the file is missing."""
     assert SENTINEL_SOURCE.exists(), (
-        f"sentinel source not found at {SENTINEL_SOURCE} — "
-        "task 01-05 must ship tests/sentinel.py"
+        f"sentinel source not found at {SENTINEL_SOURCE} — task 01-05 must ship tests/sentinel.py"
     )
     return SENTINEL_SOURCE.read_text(encoding="utf-8")
 

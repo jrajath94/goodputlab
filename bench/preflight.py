@@ -141,9 +141,7 @@ def format_cost_preflight(pf: CostPreflight) -> str:
     return "\n".join(lines)
 
 
-def spend_approved(
-    approve_flag: bool, env: Mapping[str, str] | None = None
-) -> bool:
+def spend_approved(approve_flag: bool, env: Mapping[str, str] | None = None) -> bool:
     """True if the operator explicitly authorized paid GPU spend."""
     if approve_flag:
         return True
@@ -190,11 +188,7 @@ class PromptPreflight:
         """Mixes whose worst request cannot fit in max_model_len."""
         if self.max_model_len is None:
             return []
-        return [
-            s.mix
-            for s in self.per_mix
-            if s.max_prompt_plus_output_tokens > self.max_model_len
-        ]
+        return [s.mix for s in self.per_mix if s.max_prompt_plus_output_tokens > self.max_model_len]
 
     @property
     def ok(self) -> bool:
@@ -217,9 +211,7 @@ def _p95(values: list[int]) -> int:
     return s[k]
 
 
-def build_prompt_preflight(
-    specs: list[CellSpec], max_model_len: int | None
-) -> PromptPreflight:
+def build_prompt_preflight(specs: list[CellSpec], max_model_len: int | None) -> PromptPreflight:
     """Generate real traces for the pending cells; report token budgets.
 
     Uses the same generators + seeds the cells will use on the pod, so the
@@ -241,9 +233,7 @@ def build_prompt_preflight(
     build_trace = CellRunner(
         client_factory=lambda: None,
         replay_factory=lambda _c: None,
-        thermal=StubThermalSource(
-            ThermalReading(gpu_temp_c=0, gpu_util_pct=0, gpu_mem_used_mb=0)
-        ),
+        thermal=StubThermalSource(ThermalReading(gpu_temp_c=0, gpu_util_pct=0, gpu_mem_used_mb=0)),
     ).build_trace
 
     per_mix: list[MixPromptStats] = []

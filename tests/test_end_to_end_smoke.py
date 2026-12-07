@@ -110,9 +110,7 @@ def test_full_pipeline_produces_per_cell_jsons_and_summary(
     assert summary["cost"]["per_hour_usd"] == 1.79
 
 
-def test_resume_skips_already_completed_cells(
-    tmp_path: Path, pilot_yaml: Path
-) -> None:
+def test_resume_skips_already_completed_cells(tmp_path: Path, pilot_yaml: Path) -> None:
     cfg = load_matrix_config(pilot_yaml)
     cells_dir = cfg.output_dir
     mock = MockVllmServer()

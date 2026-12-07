@@ -85,9 +85,7 @@ def sweep_completion_report(cells_dir: Path, spec: MatrixSpec) -> SweepReport:
     valid_ids, corrupt = _scan_raw(cells_dir)
     missing_ids = sorted(expected_ids - valid_ids)
     # Group missing by topology for the human-readable summary
-    topo_for_id: dict[str, Topology] = {
-        c.cell_id: c.topology for c in spec.cells()
-    }
+    topo_for_id: dict[str, Topology] = {c.cell_id: c.topology for c in spec.cells()}
     by_topo: dict[Topology, int] = Counter()
     for cid in missing_ids:
         by_topo[topo_for_id[cid]] += 1

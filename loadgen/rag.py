@@ -63,9 +63,12 @@ class RagTraceGenerator:
         self._rng = random.Random(config.seed)
         # Build the corpus once.  Every request draws a (deterministic) subset.
         self._corpus: list[str] = [
-            synth_document(self._rng, target_tokens=self._rng.randint(
-                config.doc_tokens_range[0], config.doc_tokens_range[1]
-            ))
+            synth_document(
+                self._rng,
+                target_tokens=self._rng.randint(
+                    config.doc_tokens_range[0], config.doc_tokens_range[1]
+                ),
+            )
             for _ in range(config.n_corpus_docs)
         ]
 
@@ -83,9 +86,7 @@ class RagTraceGenerator:
         n_include = max(1, round(cfg.include_fraction * len(self._corpus)))
         stable_corpus = self._corpus[:n_include]
         docs_block = "\n\n---\n\n".join(stable_corpus)
-        shared_prefix = (
-            f"System: {cfg.system_prompt}\n\nDocuments:\n{docs_block}\n\nUser: "
-        )
+        shared_prefix = f"System: {cfg.system_prompt}\n\nDocuments:\n{docs_block}\n\nUser: "
         for i in range(cfg.n_requests):
             query = synth_query(
                 self._rng,

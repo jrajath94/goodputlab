@@ -290,11 +290,7 @@ def test_run_cell_populates_started_at(tmp_path: Path) -> None:
 
 
 def test_stub_thermal_is_overheating() -> None:
-    hot = StubThermalSource(
-        ThermalReading(gpu_temp_c=85, gpu_util_pct=99, gpu_mem_used_mb=60000)
-    )
-    cold = StubThermalSource(
-        ThermalReading(gpu_temp_c=60, gpu_util_pct=70, gpu_mem_used_mb=40000)
-    )
+    hot = StubThermalSource(ThermalReading(gpu_temp_c=85, gpu_util_pct=99, gpu_mem_used_mb=60000))
+    cold = StubThermalSource(ThermalReading(gpu_temp_c=60, gpu_util_pct=70, gpu_mem_used_mb=40000))
     assert hot.read().is_overheating is True
     assert cold.read().is_overheating is False

@@ -135,9 +135,11 @@ async def _run(args: argparse.Namespace) -> int:
     safe_model = args.model.replace("/", "_").replace(":", "_")
     out_file = out_dir / f"{safe_model}.json"
     out_file.write_text(report.model_dump_json(indent=2))
-    print(f"[ollama-smoke] {safe_model}: success={report.success_rate:.2%} "
-          f"mean_ttft={report.mean_ttft_ms:.1f}ms mean_itl={report.mean_itl_ms:.1f}ms "
-          f"-> {out_file}")
+    print(
+        f"[ollama-smoke] {safe_model}: success={report.success_rate:.2%} "
+        f"mean_ttft={report.mean_ttft_ms:.1f}ms mean_itl={report.mean_itl_ms:.1f}ms "
+        f"-> {out_file}"
+    )
 
     summary_blob = {
         "n_reports": 1,

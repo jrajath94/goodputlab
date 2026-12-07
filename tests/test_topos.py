@@ -102,17 +102,11 @@ def test_topology_chat_completion(topology: str) -> None:
     )
 
     payload = response.json()
-    assert "choices" in payload, (
-        f"{topology}: response missing 'choices' field: {payload!r}"
-    )
-    assert payload["choices"], (
-        f"{topology}: 'choices' list was empty: {payload!r}"
-    )
+    assert "choices" in payload, f"{topology}: response missing 'choices' field: {payload!r}"
+    assert payload["choices"], f"{topology}: 'choices' list was empty: {payload!r}"
 
     content = _extract_content(payload)
-    assert content.strip(), (
-        f"{topology}: generated content was empty (payload={payload!r})"
-    )
+    assert content.strip(), f"{topology}: generated content was empty (payload={payload!r})"
 
 
 @pytest.mark.parametrize("topology", TOPOLOGY_NAMES)
@@ -125,14 +119,10 @@ def test_topology_served_model_name(topology: str) -> None:
     """
     base_url = TOPOLOGY_BASE_URLS[topology]
     response = requests.get(f"{base_url}/models", timeout=10)
-    assert response.status_code == 200, (
-        f"{topology}: /v1/models returned {response.status_code}"
-    )
+    assert response.status_code == 200, f"{topology}: /v1/models returned {response.status_code}"
     body = response.json()
     data = body.get("data")
-    assert isinstance(data, list), (
-        f"{topology}: /v1/models did not return `data` list: {body!r}"
-    )
+    assert isinstance(data, list), f"{topology}: /v1/models did not return `data` list: {body!r}"
     ids = [entry.get("id") for entry in data if isinstance(entry, dict)]
     assert SERVED_MODEL_NAME in ids, (
         f"{topology}: expected served model {SERVED_MODEL_NAME!r} in "

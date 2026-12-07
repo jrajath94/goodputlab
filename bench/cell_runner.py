@@ -248,8 +248,8 @@ class CellRunner:
         self._routed_pool_for = routed_pool_for
         # Default sink writes to /tmp so build_trace / metrics tests
         # don't need to provision a tmpdir just to instantiate.
-        self._sink: CellSink = sink if sink is not None else JsonCellSink(
-            Path("/tmp/goodputlab_cells")
+        self._sink: CellSink = (
+            sink if sink is not None else JsonCellSink(Path("/tmp/goodputlab_cells"))
         )
 
     # --- public API ---
@@ -267,35 +267,27 @@ class CellRunner:
             try:
                 return self._sink.load(spec.cell_id)
             except Exception:  # noqa: BLE001 — corrupt JSON, self-heal
-                logger.warning(
-                    "cell %s json corrupt, re-executing", spec.cell_id
-                )
+                logger.warning("cell %s json corrupt, re-executing", spec.cell_id)
         return self._execute(spec, cost_allocation=cost_allocation)
 
     def build_trace(self, spec: CellSpec) -> Trace:
         """Public so tests can assert trace shape without firing requests."""
         return _build_trace_for_mix(spec)
 
-    def metrics_from_telemetries(
-        self, telemetries: list[RequestTelemetry]
-    ) -> CellMetrics:
+    def metrics_from_telemetries(self, telemetries: list[RequestTelemetry]) -> CellMetrics:
         """Public so tests can assert metric math without firing requests."""
         return aggregate_metrics(telemetries)
 
     # --- internals ---
 
-    def _execute(
-        self, spec: CellSpec, *, cost_allocation: CellCostAllocation | None
-    ) -> CellResult:
+    def _execute(self, spec: CellSpec, *, cost_allocation: CellCostAllocation | None) -> CellResult:
         client = self._client_factory()
         replay = self._replay_factory(client)
         trace = _build_trace_for_mix(spec)
 
         started = datetime.now(UTC)
         t0 = time.perf_counter()
-        telemetries = asyncio.run(
-            replay.replay(trace, routed_pool_for=self._routed_pool_for)
-        )
+        telemetries = asyncio.run(replay.replay(trace, routed_pool_for=self._routed_pool_for))
         duration_s = time.perf_counter() - t0
 
         metrics = aggregate_metrics(telemetries)
@@ -333,9 +325,7 @@ class CellRunner:
         return result
 
     @staticmethod
-    def _cache_hit_rate(
-        spec: CellSpec, telemetries: list[RequestTelemetry]
-    ) -> float:
+    def _cache_hit_rate(spec: CellSpec, telemetries: list[RequestTelemetry]) -> float:
         if spec.topology != Topology.DISAGG_TIER:
             return 0.0
         if not telemetries:

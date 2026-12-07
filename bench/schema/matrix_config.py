@@ -77,8 +77,7 @@ class MatrixSweepConfig(BaseModel):
         missing = [t.value for t in wanted if t not in allowed]
         if missing:
             raise ValueError(
-                f"topologies {missing} not in this config's sweep "
-                f"({[t.value for t in allowed]})"
+                f"topologies {missing} not in this config's sweep ({[t.value for t in allowed]})"
             )
         return self.model_copy(update={"topologies": wanted})
 

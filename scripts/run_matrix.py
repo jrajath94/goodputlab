@@ -241,9 +241,7 @@ def main(argv: list[str] | None = None) -> int:
     preflight_path = Path(cfg.output_dir) / "preflight.json"
     preflight_path.parent.mkdir(parents=True, exist_ok=True)
     preflight_path.write_text(
-        json.dumps(
-            {"cost": cost_pf.to_dict(), "prompt": prompt_pf.to_dict()}, indent=2
-        )
+        json.dumps({"cost": cost_pf.to_dict(), "prompt": prompt_pf.to_dict()}, indent=2)
     )
     print(f"[run_matrix] preflight recorded: {preflight_path}", flush=True)
 
@@ -270,7 +268,9 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         summary_path = write_summary(
-            cfg.output_dir, report, cfg.cost_per_hour_usd,
+            cfg.output_dir,
+            report,
+            cfg.cost_per_hour_usd,
             expected_cell_ids={cell.cell_id for cell in matrix.all_cell_specs()},
             cost_basis=cfg.cost_basis,
         )

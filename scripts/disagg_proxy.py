@@ -121,9 +121,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         ),
     )
     parser.add_argument("--host", default=DEFAULT_HOST, help="Proxy bind host.")
-    parser.add_argument(
-        "--port", type=int, default=DEFAULT_PORT, help="Proxy bind port."
-    )
+    parser.add_argument("--port", type=int, default=DEFAULT_PORT, help="Proxy bind port.")
     parser.add_argument(
         "--prefiller-host",
         default=DEFAULT_PREFILLER_HOST,
@@ -272,9 +270,7 @@ def build_app(args: argparse.Namespace) -> FastAPI:
         }
         return prefill_body
 
-    def _decode_body(
-        body: dict[str, Any], prefill_resp: httpx.Response
-    ) -> dict[str, Any]:
+    def _decode_body(body: dict[str, Any], prefill_resp: httpx.Response) -> dict[str, Any]:
         """Clone body for the decode stage, carrying the prefill KV handle."""
         decode_body = dict(body)
         try:
@@ -321,9 +317,7 @@ def build_app(args: argparse.Namespace) -> FastAPI:
                     async for chunk in upstream.aiter_bytes():
                         yield chunk
 
-            return StreamingResponse(
-                relay(), media_type="text/event-stream", headers=headers
-            )
+            return StreamingResponse(relay(), media_type="text/event-stream", headers=headers)
 
         decode_resp = await client.post(
             f"{decode_url}{path}",
@@ -339,9 +333,7 @@ def build_app(args: argparse.Namespace) -> FastAPI:
             headers=headers,
         )
 
-    def _maybe_assert_first_token(
-        request: Request, decode_resp_text: str, path: str
-    ) -> None:
+    def _maybe_assert_first_token(request: Request, decode_resp_text: str, path: str) -> None:
         """Compare decode response first token to the configured sentinel.
 
         Detects response shape from the request path: chat completions use
@@ -365,9 +357,7 @@ def build_app(args: argparse.Namespace) -> FastAPI:
                 return
             first_choice = choices[0]
             if "/chat/completions" in path:
-                first_token = (
-                    first_choice.get("message", {}).get("content", "") or ""
-                )
+                first_token = first_choice.get("message", {}).get("content", "") or ""
             else:
                 # /v1/completions (legacy) — canonical schema is `text`.
                 first_token = first_choice.get("text", "") or ""
@@ -379,15 +369,12 @@ def build_app(args: argparse.Namespace) -> FastAPI:
                 )
             elif not first_token:
                 logger.warning(
-                    "sentinel compare skipped: first choice had no "
-                    "extractable token (path=%s)",
+                    "sentinel compare skipped: first choice had no extractable token (path=%s)",
                     path,
                 )
         except (ValueError, KeyError, IndexError) as exc:
             # Probe traffic parsing failed; do not crash.
-            logger.debug(
-                "sentinel compare skipped: could not parse decode resp: %s", exc
-            )
+            logger.debug("sentinel compare skipped: could not parse decode resp: %s", exc)
 
     # -----------------------------------------------------------------------
     # Routes — common endpoint contract (D-05)
@@ -423,9 +410,7 @@ def build_app(args: argparse.Namespace) -> FastAPI:
             )
 
         # 2. Decode: original body + the prefill stage's KV handle.
-        return await _run_decode(
-            request, "/v1/chat/completions", body, prefill_resp, request_id
-        )
+        return await _run_decode(request, "/v1/chat/completions", body, prefill_resp, request_id)
 
     @app.post("/v1/completions")
     async def completions(request: Request) -> Response:
@@ -455,9 +440,7 @@ def build_app(args: argparse.Namespace) -> FastAPI:
                 headers={"X-Request-Id": request_id},
             )
 
-        return await _run_decode(
-            request, "/v1/completions", body, prefill_resp, request_id
-        )
+        return await _run_decode(request, "/v1/completions", body, prefill_resp, request_id)
 
     @app.get("/v1/models")
     async def models(request: Request) -> Response:
@@ -485,9 +468,7 @@ def build_app(args: argparse.Namespace) -> FastAPI:
                 status_code=502,
             )
         if upstream.status_code >= 400:
-            logger.warning(
-                "decode pool /v1/models returned status=%d", upstream.status_code
-            )
+            logger.warning("decode pool /v1/models returned status=%d", upstream.status_code)
             return JSONResponse(
                 content={
                     "error": "upstream_error",
@@ -520,9 +501,7 @@ def build_app(args: argparse.Namespace) -> FastAPI:
             "upstreams": statuses,
             "served_model_name": request.app.state.served_model_name,
         }
-        return JSONResponse(
-            content=body, status_code=200 if all_ok else 503
-        )
+        return JSONResponse(content=body, status_code=200 if all_ok else 503)
 
     @app.get("/metrics")
     async def metrics(request: Request) -> PlainTextResponse:
@@ -532,9 +511,7 @@ def build_app(args: argparse.Namespace) -> FastAPI:
 
         async def _fetch(url: str, label: str) -> str:
             try:
-                r = await client.get(
-                    f"{url}/metrics", timeout=METRICS_TIMEOUT_S
-                )
+                r = await client.get(f"{url}/metrics", timeout=METRICS_TIMEOUT_S)
                 if r.status_code != 200:
                     return f"# [{label}] upstream error status={r.status_code}\n"
                 return f"# === [{label}] ===\n{r.text}"

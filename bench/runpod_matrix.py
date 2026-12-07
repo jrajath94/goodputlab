@@ -82,12 +82,7 @@ class MatrixSpec:
                         )
 
     def total_cells(self) -> int:
-        return (
-            len(self.topologies)
-            * len(self.models)
-            * len(self.rates_rps)
-            * len(self.mixes)
-        )
+        return len(self.topologies) * len(self.models) * len(self.rates_rps) * len(self.mixes)
 
 
 class BenchMatrix:
@@ -138,9 +133,7 @@ class BenchMatrix:
             try:
                 result = CellResult.model_validate_json(path.read_text())
             except Exception:  # noqa: BLE001 — corrupt, treat as pending
-                logger.warning(
-                    "pending: %s corrupt, will re-run", path.name
-                )
+                logger.warning("pending: %s corrupt, will re-run", path.name)
                 continue
             if result.cell_id != path.stem:
                 logger.warning(
@@ -164,9 +157,7 @@ class BenchMatrix:
 
     # --- internals ---
 
-    def _run(
-        self, specs: list[CellSpec], stop_on_unreconciled: bool = False
-    ) -> CampaignReport:
+    def _run(self, specs: list[CellSpec], stop_on_unreconciled: bool = False) -> CampaignReport:
         started = datetime.now(UTC)
         pass_id = str(uuid4())
         allocation = (

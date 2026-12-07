@@ -22,5 +22,3 @@ __all__ = [
     "RagTraceGenerator",
     "RagWorkloadConfig",
 ]
-
-

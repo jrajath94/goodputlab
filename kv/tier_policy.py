@@ -33,9 +33,7 @@ class TierPolicy(BaseModel):
             return False
         return not expected_hit_prob < self.min_hit_rate
 
-    def reject_reason(
-        self, stats: KvStats, expected_hit_prob: float
-    ) -> str | None:
+    def reject_reason(self, stats: KvStats, expected_hit_prob: float) -> str | None:
         """Return the first rejection reason, or None if admitted."""
         if stats.capacity_free_pct() < self.min_capacity_free_pct:
             return "tier_full"

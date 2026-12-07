@@ -76,9 +76,7 @@ class AgenticTraceGenerator:
             # New observation (tool result) for this call.
             obs_tokens = self._rng.randint(*cfg.observation_tokens_range)
             observation = synth_paragraph(self._rng, obs_tokens)
-            history_blocks.append(
-                f"Step {i}: tool_result({i}) = {observation}"
-            )
+            history_blocks.append(f"Step {i}: tool_result({i}) = {observation}")
             history_text = "\n".join(history_blocks)
             prompt = (
                 f"System: {cfg.system_prompt}\n\n"

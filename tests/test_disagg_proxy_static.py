@@ -47,15 +47,9 @@ def test_proxy_exposes_required_routes() -> None:
     assert "/v1/completions" in src, (
         "proxy must define /v1/completions (D-05 common endpoint contract)"
     )
-    assert "/v1/models" in src, (
-        "proxy must define /v1/models (D-05 common endpoint contract)"
-    )
-    assert "/health" in src, (
-        "proxy must define /health (D-05 common endpoint contract)"
-    )
-    assert "/metrics" in src, (
-        "proxy must define /metrics (D-05 common endpoint contract)"
-    )
+    assert "/v1/models" in src, "proxy must define /v1/models (D-05 common endpoint contract)"
+    assert "/health" in src, "proxy must define /health (D-05 common endpoint contract)"
+    assert "/metrics" in src, "proxy must define /metrics (D-05 common endpoint contract)"
 
 
 # --- Prefill-before-decode behavior -----------------------------------------
@@ -105,9 +99,7 @@ def test_proxy_defines_required_cli_args() -> None:
     assert "--host" in src, "proxy must declare --host CLI arg"
     assert "--port" in src, "proxy must declare --port CLI arg"
     # Served model name override.
-    assert "--served-model-name" in src, (
-        "proxy must declare --served-model-name CLI arg"
-    )
+    assert "--served-model-name" in src, "proxy must declare --served-model-name CLI arg"
 
 
 def test_proxy_declares_assert_first_token_matches() -> None:
@@ -147,9 +139,7 @@ def test_proxy_docstring_documents_sentinel_assertion_and_fallback() -> None:
     assert "first-token" in src or "first_token" in src, (
         "proxy docstring must document the runtime first-token sentinel assertion"
     )
-    assert "--proxy" in src, (
-        "proxy docstring/code must mention the vLLM built-in --proxy fallback"
-    )
+    assert "--proxy" in src, "proxy docstring/code must mention the vLLM built-in --proxy fallback"
 
 
 # --- /metrics source labeling ------------------------------------------------
@@ -162,6 +152,7 @@ def test_proxy_metrics_endpoint_labels_prefill_and_decode() -> None:
     # Both prefill and decode must be labeled in /metrics output.
     assert "prefill" in src, "proxy /metrics must include prefill source label"
     assert "decode" in src, "proxy /metrics must include decode source label"
+
 
 def test_proxy_prefill_requests_remote_decode_kv_handle() -> None:
     """Prefill stage must set do_remote_decode so NIXL keeps the KV blocks.

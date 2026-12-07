@@ -38,7 +38,18 @@ from prometheus_client import (
 # Default latency buckets cover 1ms..10s; both TTFT (typically 50-800ms)
 # and ITL (typically 5-50ms) live comfortably inside these ranges.
 _LATENCY_BUCKETS_MS = (
-    1.0, 5.0, 10.0, 25.0, 50.0, 100.0, 250.0, 500.0, 1000.0, 2500.0, 5000.0, 10000.0,
+    1.0,
+    5.0,
+    10.0,
+    25.0,
+    50.0,
+    100.0,
+    250.0,
+    500.0,
+    1000.0,
+    2500.0,
+    5000.0,
+    10000.0,
 )
 
 

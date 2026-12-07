@@ -104,10 +104,10 @@ def test_router_lru_evicts_oldest_when_full() -> None:
 def test_router_lru_promotes_recently_used() -> None:
     r = Router(prefix_cache_size=2)
     r.register_pool(PoolState(pool=Pool.COLOCATED, queue_depth=0, capacity=128))
-    r.route(_spec(rid="r1", prompt="prompt one"))   # cache: [one]
-    r.route(_spec(rid="r2", prompt="prompt two"))   # cache: [one, two]
-    r.route(_spec(rid="r1", prompt="prompt one"))   # promote: [two, one]
-    r.route(_spec(rid="r3", prompt="prompt three")) # evicts two → [one, three]
+    r.route(_spec(rid="r1", prompt="prompt one"))  # cache: [one]
+    r.route(_spec(rid="r2", prompt="prompt two"))  # cache: [one, two]
+    r.route(_spec(rid="r1", prompt="prompt one"))  # promote: [two, one]
+    r.route(_spec(rid="r3", prompt="prompt three"))  # evicts two → [one, three]
     # prompt one still cached (was promoted)
     d_one = r.route(_spec(rid="r1", prompt="prompt one"))
     assert d_one.reason == "cache_hit"

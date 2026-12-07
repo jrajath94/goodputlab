@@ -100,10 +100,7 @@ class ArrivalConfig(BaseModel):
         return v
 
     def model_post_init(self, __context: object) -> None:
-        if (
-            self.process == "on_off"
-            and (self.on_duration_s is None or self.off_duration_s is None)
-        ):
+        if self.process == "on_off" and (self.on_duration_s is None or self.off_duration_s is None):
             raise ValueError("on_off process requires on_duration_s and off_duration_s")
 
 

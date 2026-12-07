@@ -79,8 +79,7 @@ def test_topology_exposes_common_endpoints(topology: str) -> None:
     base_url = TOPOLOGY_BASE_URLS[topology]
     response = requests.get(f"{base_url}/health", timeout=10)
     assert response.status_code == 200, (
-        f"{topology}: /health returned {response.status_code} "
-        f"(body={response.text[:200]!r})"
+        f"{topology}: /health returned {response.status_code} (body={response.text[:200]!r})"
     )
 
 
@@ -92,13 +91,9 @@ def test_topology_v1_models_lists_served_model(topology: str) -> None:
     """
     base_url = TOPOLOGY_BASE_URLS[topology]
     response = requests.get(f"{base_url}/v1/models", timeout=10)
-    assert response.status_code == 200, (
-        f"{topology}: /v1/models returned {response.status_code}"
-    )
+    assert response.status_code == 200, f"{topology}: /v1/models returned {response.status_code}"
     payload: dict[str, Any] = response.json()
-    assert "data" in payload, (
-        f"{topology}: /v1/models response missing 'data' field: {payload!r}"
-    )
+    assert "data" in payload, f"{topology}: /v1/models response missing 'data' field: {payload!r}"
     entries = payload["data"]
     assert isinstance(entries, list), (
         f"{topology}: /v1/models 'data' was not a list: {type(entries).__name__}"
@@ -121,9 +116,7 @@ def test_topology_metrics_endpoint_serves_vllm_text(topology: str) -> None:
     """
     base_url = TOPOLOGY_BASE_URLS[topology]
     response = requests.get(f"{base_url}/metrics", timeout=10)
-    assert response.status_code == 200, (
-        f"{topology}: /metrics returned {response.status_code}"
-    )
+    assert response.status_code == 200, f"{topology}: /metrics returned {response.status_code}"
     body = response.text
     assert _contains_vllm_marker(body), (
         f"{topology}: /metrics response did not contain any vLLM marker "

@@ -166,12 +166,10 @@ def test_grafana_dashboard_has_required_panel_titles() -> None:
             titles.append(title.lower())
     joined = "\n".join(titles)
     missing = sorted(
-        token for token in _REQUIRED_PANEL_TOKENS
-        if not re.search(re.escape(token), joined)
+        token for token in _REQUIRED_PANEL_TOKENS if not re.search(re.escape(token), joined)
     )
     assert not missing, (
-        "Dashboard is missing panel(s) covering ROADMAP Phase 8 metrics: "
-        + ", ".join(missing)
+        "Dashboard is missing panel(s) covering ROADMAP Phase 8 metrics: " + ", ".join(missing)
     )
 
 
