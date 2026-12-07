@@ -35,9 +35,7 @@ def test_agentic_prefix_grows_monotonically() -> None:
         # The history block accumulates, so the system+tools prefix is shared.
         # b must be at least as long as a, and the first len(a) bytes overlap
         # along the system+tools boundary.  A simpler invariant: b's length >= a.
-        assert len(b) >= len(a), (
-            f"prompt length regressed at step {i+1}: {len(a)} -> {len(b)}"
-        )
+        assert len(b) >= len(a), f"prompt length regressed at step {i + 1}: {len(a)} -> {len(b)}"
 
 
 def test_agentic_prefix_overlap_at_least_60pct() -> None:
@@ -60,16 +58,12 @@ def test_agentic_prefix_overlap_at_least_60pct() -> None:
                 else:
                     break
             overlap = common / max(len(shorter), 1)
-            assert overlap >= 0.60, (
-                f"pair ({i},{j}) prefix overlap {overlap:.1%} < 60%"
-            )
+            assert overlap >= 0.60, f"pair ({i},{j}) prefix overlap {overlap:.1%} < 60%"
 
 
 def test_agentic_output_tokens_in_range() -> None:
     lo, hi = 100, 1000
-    cfg = AgenticWorkloadConfig(
-        n_requests=10, seed=1, output_tokens_range=(lo, hi)
-    )
+    cfg = AgenticWorkloadConfig(n_requests=10, seed=1, output_tokens_range=(lo, hi))
     trace = AgenticTraceGenerator(cfg).generate()
     for r in trace.requests:
         assert lo <= r.output_tokens <= hi

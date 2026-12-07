@@ -24,15 +24,15 @@ def test_parse_empty_text_returns_empty_dict() -> None:
 def test_parse_single_counter_line() -> None:
     text = "# HELP vllm:prompt_tokens_total Total prompt tokens.\n"
     text += "# TYPE vllm:prompt_tokens_total counter\n"
-    text += "vllm:prompt_tokens_total{model_name=\"llama\"} 1234.0\n"
+    text += 'vllm:prompt_tokens_total{model_name="llama"} 1234.0\n'
     parsed = parse_prometheus(text)
     # prometheus_client.parser strips label quotes — key uses bare model name.
     assert parsed["vllm:prompt_tokens_total{model_name=llama}"] == 1234.0
 
 
 def test_parse_multiple_label_sets_sum_correctly() -> None:
-    text = "vllm:prompt_tokens_total{model_name=\"a\"} 100\n"
-    text += "vllm:prompt_tokens_total{model_name=\"b\"} 200\n"
+    text = 'vllm:prompt_tokens_total{model_name="a"} 100\n'
+    text += 'vllm:prompt_tokens_total{model_name="b"} 200\n'
     parsed = parse_prometheus(text)
     prompt, _ = vllm_token_totals(parsed)
     assert prompt == 300.0
@@ -40,8 +40,7 @@ def test_parse_multiple_label_sets_sum_correctly() -> None:
 
 def test_vllm_token_totals_distinguishes_prompt_vs_generation() -> None:
     parsed = parse_prometheus(
-        "vllm:prompt_tokens_total{m=\"x\"} 500\n"
-        "vllm:generation_tokens_total{m=\"x\"} 750\n"
+        'vllm:prompt_tokens_total{m="x"} 500\nvllm:generation_tokens_total{m="x"} 750\n'
     )
     p, g = vllm_token_totals(parsed)
     assert p == 500.0
@@ -49,9 +48,7 @@ def test_vllm_token_totals_distinguishes_prompt_vs_generation() -> None:
 
 
 def test_vllm_request_counts_falls_back_to_total_when_no_success_metric() -> None:
-    parsed = parse_prometheus(
-        "vllm:e2e_request_latency_seconds_count 42\n"
-    )
+    parsed = parse_prometheus("vllm:e2e_request_latency_seconds_count 42\n")
     success, total = vllm_request_counts(parsed)
     assert success == 42.0
     assert total == 42.0
@@ -59,8 +56,7 @@ def test_vllm_request_counts_falls_back_to_total_when_no_success_metric() -> Non
 
 def test_vllm_mean_latency_s_computes_ratio() -> None:
     parsed = parse_prometheus(
-        "vllm:e2e_request_latency_seconds_sum 12.0\n"
-        "vllm:e2e_request_latency_seconds_count 6\n"
+        "vllm:e2e_request_latency_seconds_sum 12.0\nvllm:e2e_request_latency_seconds_count 6\n"
     )
     assert vllm_mean_latency_s(parsed) == 2.0
 

@@ -50,9 +50,7 @@ def test_health_script_lists_all_topologies() -> None:
     """The four topology names MUST appear as accepted arguments."""
     src = _read_health_script()
     for name in ("colocated", "chunked", "disagg", "disagg-tier"):
-        assert name in src, (
-            f"scripts/health.sh must accept topology argument {name!r}"
-        )
+        assert name in src, f"scripts/health.sh must accept topology argument {name!r}"
 
 
 def test_health_script_uses_correct_port_per_topology() -> None:
@@ -72,9 +70,7 @@ def test_health_script_uses_correct_port_per_topology() -> None:
     chunked_pair = ("chunked" in src) and ("18001" in src)
     disagg_pair = ("disagg" in src) and ("19100" in src)
     disagg_tier_pair = ("disagg-tier" in src) and ("19200" in src)
-    assert all(
-        (colocated_pair, chunked_pair, disagg_pair, disagg_tier_pair)
-    ), (
+    assert all((colocated_pair, chunked_pair, disagg_pair, disagg_tier_pair)), (
         "scripts/health.sh must wire each topology name to its docker-compose "
         "port (colocated=18000, chunked=18001, disagg=19100, disagg-tier=19200)"
     )
@@ -106,12 +102,8 @@ def test_health_script_requires_goodputlab_model_id() -> None:
 def test_health_script_invokes_sentinel_cli() -> None:
     """The shell MUST invoke ``tests/sentinel.py --mode check`` for every topology."""
     src = _read_health_script()
-    assert "tests/sentinel.py" in src, (
-        "scripts/health.sh must invoke tests/sentinel.py CLI"
-    )
-    assert "--mode check" in src, (
-        "scripts/health.sh must invoke sentinel with --mode check"
-    )
+    assert "tests/sentinel.py" in src, "scripts/health.sh must invoke tests/sentinel.py CLI"
+    assert "--mode check" in src, "scripts/health.sh must invoke sentinel with --mode check"
 
 
 def test_sentinel_cli_exists_for_health_invocation() -> None:
@@ -127,8 +119,7 @@ def test_compose_file_declares_topology_ports() -> None:
     compose_text = COMPOSE_FILE.read_text(encoding="utf-8")
     for port in ("18000", "18001", "19100", "19200"):
         assert port in compose_text, (
-            f"docker-compose.yml must publish port {port} "
-            "(health gate hard constraint)"
+            f"docker-compose.yml must publish port {port} (health gate hard constraint)"
         )
 
 
@@ -219,14 +210,11 @@ def test_health_script_emits_ok_summary_line() -> None:
     """Every topology MUST emit ``[OK] <topology> healthy`` on success."""
     src = _read_health_script()
     assert "[OK]" in src and "healthy" in src, (
-        "scripts/health.sh must emit an '[OK] <topology> healthy' "
-        "summary line per topology"
+        "scripts/health.sh must emit an '[OK] <topology> healthy' summary line per topology"
     )
 
 
 def test_health_script_supports_all_keyword() -> None:
     """The ``all`` keyword MUST be accepted so ``make health`` can call once."""
     src = _read_health_script()
-    assert "all" in src, (
-        "scripts/health.sh must accept the 'all' argument (make health contract)"
-    )
+    assert "all" in src, "scripts/health.sh must accept the 'all' argument (make health contract)"

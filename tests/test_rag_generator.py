@@ -52,9 +52,7 @@ def test_rag_prefix_overlap_at_least_75pct() -> None:
     common prefix (relative to the shorter request) is at least 75% of
     the shorter request's prompt length.
     """
-    cfg = RagWorkloadConfig(
-        n_requests=10, seed=1, n_corpus_docs=6, include_fraction=0.8
-    )
+    cfg = RagWorkloadConfig(n_requests=10, seed=1, n_corpus_docs=6, include_fraction=0.8)
     trace = RagTraceGenerator(cfg).generate()
     prompts = [r.prompt_text for r in trace.requests]
     for i in range(len(prompts)):
@@ -62,9 +60,7 @@ def test_rag_prefix_overlap_at_least_75pct() -> None:
             a, b = prompts[i], prompts[j]
             shorter, longer = (a, b) if len(a) <= len(b) else (b, a)
             overlap = _pairwise_prefix_overlap_fraction(shorter, longer)
-            assert overlap >= 0.75, (
-                f"pair ({i},{j}) prefix overlap {overlap:.1%} < 75%"
-            )
+            assert overlap >= 0.75, f"pair ({i},{j}) prefix overlap {overlap:.1%} < 75%"
 
 
 def test_rag_short_output() -> None:

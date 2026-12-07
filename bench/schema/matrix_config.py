@@ -17,7 +17,7 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from bench.runpod_matrix import MatrixSpec
-from bench.schema.cell_schema import Mix, Model, Topology
+from bench.schema.cell_schema import CellCostBasis, Mix, Model, Topology
 
 
 class MatrixSweepConfig(BaseModel):
@@ -36,7 +36,8 @@ class MatrixSweepConfig(BaseModel):
     n_measure: int = Field(default=30, ge=1)
 
     # Cost model.
-    cost_per_hour_usd: float = Field(default=1.79, gt=0.0)
+    cost_per_hour_usd: float = Field(default=1.79, gt=0.0, allow_inf_nan=False)
+    cost_basis: CellCostBasis | None = None
 
     # Spend gating: smoke configs (single cheap health cell) skip the
     # --approve-cost / APPROVE_GPU_SPEND gate; everything else requires it.
@@ -76,8 +77,7 @@ class MatrixSweepConfig(BaseModel):
         missing = [t.value for t in wanted if t not in allowed]
         if missing:
             raise ValueError(
-                f"topologies {missing} not in this config's sweep "
-                f"({[t.value for t in allowed]})"
+                f"topologies {missing} not in this config's sweep ({[t.value for t in allowed]})"
             )
         return self.model_copy(update={"topologies": wanted})
 

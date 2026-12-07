@@ -89,17 +89,15 @@ def reconcile(
 
     return ReconciliationReport(
         success_count_delta_pct=_delta_pct(float(client_success), server_success),
-        prompt_tokens_delta_pct=_delta_pct(
-            float(client_prompt_tokens), server_prompt
-        ),
-        completion_tokens_delta_pct=_delta_pct(
-            float(client_completion_tokens), server_completion
-        ),
+        prompt_tokens_delta_pct=_delta_pct(float(client_prompt_tokens), server_prompt),
+        completion_tokens_delta_pct=_delta_pct(float(client_completion_tokens), server_completion),
         mean_ttft_delta_pct=_delta_pct(client_mean_ttft_ms, server_mean_ttft_ms),
         window_s=window_s,
         n_client_requests=len(client),
         n_server_requests=int(server_total),
     )
+
+
 def _mean_ttft_ms(client: list[RequestTelemetry]) -> float:
     vals = [r.ttft_ms for r in client if r.ttft_ms is not None]
     if not vals:

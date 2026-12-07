@@ -307,7 +307,11 @@ def sample_decode_window(
 
     for rid, prompt, plen in zip(request_ids, prompts, prompt_lens, strict=True):
         driver.add_request(
-            rid, prompt, max_tokens=decode_tokens, temperature=0.0, prompt_len=plen,
+            rid,
+            prompt,
+            max_tokens=decode_tokens,
+            temperature=0.0,
+            prompt_len=plen,
             ignore_eos=ignore_eos,
         )
 

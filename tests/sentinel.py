@@ -61,6 +61,7 @@ LOGPROB_SAMPLE_SIZE = 5  # how many leading logprobs to record/check
 # Fixture schema
 # ---------------------------------------------------------------------------
 
+
 def _prompt_sha256(prompt: str) -> str:
     """Truncated SHA-256 (16 hex chars) used to pin fixtures to a prompt hash."""
     return hashlib.sha256(prompt.encode("utf-8")).hexdigest()[:16]
@@ -134,6 +135,7 @@ class SentinelFixture:
 # Live HTTP call against an OpenAI-compatible vLLM endpoint
 # ---------------------------------------------------------------------------
 
+
 def _post_completion(
     base_url: str,
     served_model_name: str,
@@ -198,6 +200,7 @@ def _resolve_vllm_version(base_url: str, timeout: float) -> str:
 # ---------------------------------------------------------------------------
 # Record / check
 # ---------------------------------------------------------------------------
+
 
 def record_mode(
     base_url: str,
@@ -305,6 +308,7 @@ def check_mode(
 # ---------------------------------------------------------------------------
 # CLI
 # ---------------------------------------------------------------------------
+
 
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(

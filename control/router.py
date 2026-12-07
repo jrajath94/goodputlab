@@ -222,9 +222,7 @@ class Router:
         Walks all healthy pools in depth order; returns the first that
         passes ``_admissible``.  Returns ``None`` when no pool admits.
         """
-        eligible = [
-            (p, s) for p, s in self._pools.items() if s.healthy
-        ]
+        eligible = [(p, s) for p, s in self._pools.items() if s.healthy]
         if not eligible:
             return None
 

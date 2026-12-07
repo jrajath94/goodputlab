@@ -175,6 +175,7 @@ def test_no_unregistered_runpod_configs() -> None:
         f"missing configs: {sorted(registered - on_disk)}"
     )
 
+
 def test_restrict_topologies_narrows_sweep() -> None:
     """--topologies filter: paired config narrows to one topology."""
     cfg = load_matrix_config(_REPO_ROOT / "configs" / "runpod_paired_disagg.yaml")

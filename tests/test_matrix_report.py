@@ -178,9 +178,7 @@ def test_report_handles_cell_id_mismatch(tmp_path: Path) -> None:
     )
     report = sweep_completion_report(tmp_path, spec)
     assert report.on_disk == 0
-    assert report.corrupt_or_mismatched == [
-        "colocated__qwen2.5-7b__rate-4__WRONG.json"
-    ]
+    assert report.corrupt_or_mismatched == ["colocated__qwen2.5-7b__rate-4__WRONG.json"]
 
 
 def test_report_empty_directory(tmp_path: Path) -> None:

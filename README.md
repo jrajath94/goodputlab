@@ -34,7 +34,7 @@ A reconciliation gate compares load-generator telemetry against vLLM's
 
 ## Headline results
 
-**Run 2 (2026-09-29, KV-cache scaling, Qwen2.5-0.5B-Instruct on vLLM 0.11.2, RTX 4090).** 24 of 30 grid cells measured green (seq_len 1024-16384, batch 1-16): measured KV bytes per live token 12,295.8 (+0.06% vs the 12,288 B/token theory, R2 1.0000). Knee T* at 131,241 total context tokens, where KV bytes reach 61% of allocated GPU RAM. Full campaign in `docs/kv_scaling/RESULTS.md`; 106 regression tests.
+**Run 2 (2026-09-29, KV-cache scaling, Qwen2.5-0.5B-Instruct on vLLM 0.11.2, RTX 4090).** 24 of 30 grid cells passed the measurement guard (seq_len 1024-16384, batch 1-16): measured KV bytes per live token 12,295.8 (+0.06% vs the 12,288 B/token theory, R2 1.0000). Knee T* at 131,241 total context tokens, where KV bytes reach 61% of allocated GPU RAM. The retained cells are log transcriptions. See the [campaign results](docs/kv_scaling/RESULTS.md) and [provenance note](bench/results/kv_scaling/kv-scaling-20260929l-qwen2p5-0p5b-rtx4090/PROVENANCE.md).
 
 **Run 1 (2026-07-09, RunPod 1x H100 SXM 80 GB, Qwen2.5-7B-Instruct, commit
 `c57ee66`).** Single-process topology emulation: the router made the pool
@@ -77,14 +77,11 @@ cells reconciled: 617 NIXL transfers, 30.9 GB, 0 failed).**
 | chunked-prefill | 18/18 | 974 ms | 8.7 ms |
 | disagg (true, 2 GPU) | 18/18 | 1,034 ms | 8.3 ms |
 
-Dedicated hardware fixes the collapse (1.00 success through 32 rps) and shows
-disagg's interference-isolation benefit in ITL. But disagg still pays
-+134 ms mean TTFT and 2x the hardware at every measured load. A single H100
-serving a 7B model is not saturated enough for stage separation to win. That
-boundary is the study's central result.
-
-Every cell above is reproducible from `bash scripts/health.sh all` plus the
-per-topology JSON in `bench/results/real/`.
+The dedicated disaggregated pass reached 1.00 success through 32 rps.
+It used two active GPUs and recorded about +134 ms mean TTFT and −0.50 ms
+mean ITL versus colocation. The [retained sweep cells](bench/results/runpod_v12/)
+support these aggregates. The archived cost fields have an unresolved rate
+unit and do not establish billing or per-topology savings.
 
 ## What the rig ships
 

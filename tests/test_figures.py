@@ -28,10 +28,7 @@ def test_cost_scales_linearly_with_replicas() -> None:
 
 
 def test_cost_matches_expected_dollar_amount() -> None:
-    expected = (
-        figures.H100_SXM_SPOT_USD_PER_HR * 1e6
-        / (3600 * figures.TOKENS_PER_SEC_PER_H100)
-    )
+    expected = figures.H100_SXM_SPOT_USD_PER_HR * 1e6 / (3600 * figures.TOKENS_PER_SEC_PER_H100)
     assert figures.cost_per_million_tokens(1) == pytest.approx(expected, rel=1e-9)
 
 

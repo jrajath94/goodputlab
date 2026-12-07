@@ -65,9 +65,7 @@ def test_node_failure_routes_around_unhealthy_pool() -> None:
     d = r.route(_spec(workload=WorkloadType.CHAT))
 
     assert d.admitted, f"request should be admitted via fallback, got {d}"
-    assert d.pool != Pool.PREFILL, (
-        f"router chose unhealthy PREFILL after node failure: {d.pool}"
-    )
+    assert d.pool != Pool.PREFILL, f"router chose unhealthy PREFILL after node failure: {d.pool}"
     assert d.pool in {Pool.DECODE, Pool.COLOCATED}
 
 
@@ -95,12 +93,8 @@ def test_router_falls_back_after_cache_hit_pool_dies() -> None:
 
     second = r.route(_spec(rid="r2", prompt="warm up the cache please"))
     assert second.admitted, f"second request rejected: {second}"
-    assert second.pool != cached_pool, (
-        f"cache_hit returned on dead pool {cached_pool}: {second}"
-    )
-    assert second.reason in ("load_balance",), (
-        f"expected fallthrough reason, got {second.reason}"
-    )
+    assert second.pool != cached_pool, f"cache_hit returned on dead pool {cached_pool}: {second}"
+    assert second.reason in ("load_balance",), f"expected fallthrough reason, got {second.reason}"
 
 
 def test_all_pools_down_returns_admitted_false() -> None:
@@ -252,9 +246,7 @@ def test_spec_topology_gate_disables_for_disagg_on_init() -> None:
         acceptance_rate=0.9,
         seed=1,
     )
-    assert sd.is_enabled is False, (
-        "spec decoder must auto-disable on init for 'disagg' topology"
-    )
+    assert sd.is_enabled is False, "spec decoder must auto-disable on init for 'disagg' topology"
     # Even on a high-acceptance round, stays disabled (no auto-recovery).
     outcome = sd.propose_and_verify(n_draft=5)
     assert outcome is None

@@ -88,6 +88,7 @@ class VllmHttpClient:
             line = await _next_line()
             if line is None:
                 return
+
             # Recreate a single-element iterator to feed parse_sse_lines.
             def _one(s: str) -> Iterator[str]:
                 yield s
@@ -115,25 +116,23 @@ class VllmHttpClient:
         error: str | None = None
         try:
             async with (
-                httpx.AsyncClient(
-                    timeout=self._timeout, transport=self._transport
-                ) as client,
+                httpx.AsyncClient(timeout=self._timeout, transport=self._transport) as client,
                 client.stream(
                     "POST",
                     f"{self._base_url}/chat/completions",
                     json=self._build_payload(spec),
                 ) as resp,
             ):
-                    status = resp.status_code
-                    if status >= 400:
-                        await resp.aread()
-                        error = f"HTTP {status}: {resp.text[:200] if hasattr(resp, 'text') else ''}"
-                    else:
-                        async for ev in self._stream_tokens(resp):
-                            if ttft_ms is None:
-                                ttft_ms = (ev.ts_ns - enqueue_ts) / 1_000_000
-                            per_token.append(ev.ts_ns)
-                        completion_ts = time.perf_counter_ns()
+                status = resp.status_code
+                if status >= 400:
+                    await resp.aread()
+                    error = f"HTTP {status}: {resp.text[:200] if hasattr(resp, 'text') else ''}"
+                else:
+                    async for ev in self._stream_tokens(resp):
+                        if ttft_ms is None:
+                            ttft_ms = (ev.ts_ns - enqueue_ts) / 1_000_000
+                        per_token.append(ev.ts_ns)
+                    completion_ts = time.perf_counter_ns()
         except (httpx.HTTPError, OSError) as exc:
             status = status or 599
             error = f"{type(exc).__name__}: {exc}"

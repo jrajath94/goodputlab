@@ -43,9 +43,7 @@ def parse_prometheus(text: str) -> dict[str, float]:
         for sample in family.samples:
             # sample.name includes the metric name (e.g. "vllm:prompt_tokens_total")
             # sample.labels is a dict of label values.
-            label_key = ",".join(
-                f"{k}={v}" for k, v in sorted(sample.labels.items())
-            )
+            label_key = ",".join(f"{k}={v}" for k, v in sorted(sample.labels.items()))
             key = f"{sample.name}{{{label_key}}}" if label_key else sample.name
             out[key] = float(sample.value)
     return out

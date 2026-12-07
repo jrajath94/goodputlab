@@ -91,12 +91,14 @@ def test_registry_role_flip_labeled() -> None:
     registry.inc_role_flip("decode", "prefill")
     registry.inc_role_flip("prefill", "decode")  # second one
     text = _scrape_text(registry)
-    assert _sample_value(
-        text, "goodputlab_role_flip_total", {"from": "prefill", "to": "decode"}
-    ) == 2.0
-    assert _sample_value(
-        text, "goodputlab_role_flip_total", {"from": "decode", "to": "prefill"}
-    ) == 1.0
+    assert (
+        _sample_value(text, "goodputlab_role_flip_total", {"from": "prefill", "to": "decode"})
+        == 2.0
+    )
+    assert (
+        _sample_value(text, "goodputlab_role_flip_total", {"from": "decode", "to": "prefill"})
+        == 1.0
+    )
 
 
 def test_registry_request_counters() -> None:
@@ -108,9 +110,9 @@ def test_registry_request_counters() -> None:
     text = _scrape_text(registry)
     assert _sample_value(text, "goodputlab_request_total", {"status_code": "200"}) == 2.0
     assert _sample_value(text, "goodputlab_request_total", {"status_code": "500"}) == 1.0
-    assert _sample_value(
-        text, "goodputlab_request_error_total", {"error_class": "HTTPError"}
-    ) == 1.0
+    assert (
+        _sample_value(text, "goodputlab_request_error_total", {"error_class": "HTTPError"}) == 1.0
+    )
 
 
 def test_registry_reconcile_gate_pass_counter() -> None:
@@ -171,6 +173,7 @@ def test_obs_server_role_flip_endpoint_to_endpoint() -> None:
     client = TestClient(app)
     registry.inc_role_flip("tier", "decode")
     resp = client.get("/metrics")
-    assert _sample_value(
-        resp.text, "goodputlab_role_flip_total", {"from": "tier", "to": "decode"}
-    ) == 1.0
+    assert (
+        _sample_value(resp.text, "goodputlab_role_flip_total", {"from": "tier", "to": "decode"})
+        == 1.0
+    )

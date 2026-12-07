@@ -170,6 +170,7 @@ def test_bench_matrix_pending_filters_existing(tmp_path: Path) -> None:
     for s in specs[:5]:
         sink = JsonCellSink(tmp_path)
         from bench.cell_runner import CellRunner
+
         CellRunner(
             client_factory=_FakeClientFactory(),
             replay_factory=lambda _c: _FakeReplay([_telemetry()]),

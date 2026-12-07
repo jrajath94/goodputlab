@@ -120,9 +120,9 @@ controller itself.
 
 ```python
 PidGains(kp=1.0, ki=0.0, kd=0.0)
-output_min=-10.0
-output_max=+10.0
-step_size=1
+output_min = -10.0
+output_max = +10.0
+step_size = 1
 ```
 
 These are conservative defaults:

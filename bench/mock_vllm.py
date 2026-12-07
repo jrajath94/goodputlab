@@ -43,9 +43,7 @@ def build_mock_app(
                 await asyncio.sleep(base_latency_ms / 1000.0)
                 chunk = {
                     "id": "cmpl-mock",
-                    "choices": [
-                        {"delta": {"content": f"tok{i}"}, "index": 0}
-                    ],
+                    "choices": [{"delta": {"content": f"tok{i}"}, "index": 0}],
                 }
                 encoded: str = json.dumps(chunk)
                 yield f"data: {encoded}\n\n"

@@ -203,9 +203,7 @@ def test_frugal_configs_validate(name: str, expected_cells: int, smoke: bool) ->
 def test_only_smoke_config_is_gate_exempt() -> None:
     """Exactly one config may spend without --approve-cost."""
     smoke_configs = [
-        p.name
-        for p in sorted(CONFIGS_DIR.glob("runpod_*.yaml"))
-        if load_matrix_config(p).smoke
+        p.name for p in sorted(CONFIGS_DIR.glob("runpod_*.yaml")) if load_matrix_config(p).smoke
     ]
     assert smoke_configs == ["runpod_smoke.yaml"]
 

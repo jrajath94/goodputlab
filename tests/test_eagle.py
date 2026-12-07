@@ -160,9 +160,7 @@ def test_decoder_zero_draft_returns_zero_outcome() -> None:
 
 def test_draft_proposal_rejects_extra_fields() -> None:
     with pytest.raises(Exception):
-        DraftProposal.model_validate(
-            {"draft_tokens": ["x"], "proposer": "eagle3", "wat": "no"}
-        )
+        DraftProposal.model_validate({"draft_tokens": ["x"], "proposer": "eagle3", "wat": "no"})
 
 
 def test_verify_outcome_acceptance_rate_helper() -> None:

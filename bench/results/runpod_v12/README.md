@@ -73,5 +73,40 @@ python -m scripts.run_matrix --config configs/runpod_matrix_full.yaml \
 | vLLM | 0.11.2, `--max-model-len 20480` |
 | Model | Qwen/Qwen2.5-7B-Instruct |
 | Bench wall | 260 s + 257 s + 248 s (three passes) |
-| Bench-attributed cost | $0.64 |
+| Archived cell-duration estimate | $0.64, rate unit unresolved |
 | Reconciled | **54/54 (100 %)** |
+
+## Cost and scope of the retained summary
+
+The `campaign` record covers one pass (18 completed cells). The `summary`
+record covers all three passes (54 cells). The archived summary does not
+identify the exact pass-to-cell join. The recorded preflight selected the
+18 disaggregated cells.
+
+The run log names a two-GPU resource at $5.98 per hour. The historical
+summary applied $2.99 per hour to cell durations without recording the rate
+unit. The source does not establish that this allocation matches the pod's
+billing interval. New summaries require an explicit resource-hour or
+active-device-hour basis to calculate cell allocation estimates. The
+retained latency measurements can be aggregated independently of cost.
+
+For future runs, set the following YAML fields when the allocation is
+known. The hourly rate must use the selected unit.
+
+```yaml
+cost_per_hour_usd: 2.99
+cost_basis:
+  rate_unit: active_device_hour
+  allocated_devices: 2
+  active_devices_by_topology:
+    colocated: 1
+    chunked: 1
+    disagg: 2
+```
+
+A `resource_hour` rate already covers the complete allocated resource.
+The runner records the selected basis and a pass ID on newly executed
+cells. A summary's cost subtotal covers only its identified, eligible
+cells from that pass. Previous, out-of-grid and differently allocated
+rows can still contribute to study-wide latency aggregates. Billing
+requires separate intervals and remains unavailable in this report.

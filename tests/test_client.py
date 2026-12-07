@@ -47,9 +47,7 @@ async def chat_completions(request: Request) -> Response:
         return JSONResponse({"error": f"forced {code}"}, status_code=code)
 
     async def gen() -> AsyncIterator[str]:
-        yield _event(
-            {"id": "cmpl-1", "choices": [{"delta": {"role": "assistant"}}]}
-        )
+        yield _event({"id": "cmpl-1", "choices": [{"delta": {"role": "assistant"}}]})
         for i in range(max_tokens):
             await asyncio.sleep(0.001)
             payload: dict[str, object] = {
@@ -115,9 +113,7 @@ async def test_send_one_records_ttft_and_per_token() -> None:
     t = await client.send_one(spec, time.perf_counter_ns())
     assert t.ttft_ms is not None
     assert t.ttft_ms >= 0
-    assert len(t.per_token_ts_ns) == 5, (
-        f"expected 5 token events, got {len(t.per_token_ts_ns)}"
-    )
+    assert len(t.per_token_ts_ns) == 5, f"expected 5 token events, got {len(t.per_token_ts_ns)}"
     assert t.completion_ts_ns is not None
     assert t.status_code == 200
     assert t.error is None
@@ -132,15 +128,14 @@ async def test_send_one_waits_for_arrival_time() -> None:
     start = time.perf_counter_ns()
     t = await client.send_one(spec, arrival)
     elapsed_ms = (time.perf_counter_ns() - start) / 1_000_000
-    assert elapsed_ms >= 40, (
-        f"client returned too early ({elapsed_ms:.1f}ms), did not wait"
-    )
+    assert elapsed_ms >= 40, f"client returned too early ({elapsed_ms:.1f}ms), did not wait"
     assert t.status_code == 200
 
 
 @pytest.mark.asyncio
 async def test_send_one_records_error_on_500() -> None:
     """Mock returns 500; assert status_code + error fields."""
+
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(500, json={"error": "forced"})
 
@@ -180,9 +175,7 @@ async def test_send_one_records_error_on_transport_failure() -> None:
 async def test_send_one_propagates_routed_pool() -> None:
     client = _asgi_client()
     spec = _spec(n_out=2)
-    t = await client.send_one(
-        spec, time.perf_counter_ns(), routed_pool="prefill"
-    )
+    t = await client.send_one(spec, time.perf_counter_ns(), routed_pool="prefill")
     assert t.routed_pool == "prefill"
 
 
