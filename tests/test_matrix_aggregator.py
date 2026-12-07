@@ -19,11 +19,13 @@ import pytest
 
 from bench.matrix_aggregator import (
     CampaignReport,
+    CellCostBasis,
     aggregate,
     per_topology_breakdown,
     write_summary,
 )
 from bench.schema.cell_schema import (
+    CellCostAllocation,
     CellResult,
     Mix,
     Model,
@@ -268,3 +270,66 @@ def test_aggregate_handles_216_cell_count_simulated(tmp_path: Path) -> None:
     summary = SummaryStats.from_results(results)
     assert summary.n_cells == 216
     assert summary.all_reconciled is True
+
+
+def test_cost_basis_keeps_cell_allocation_separate_from_invoice(tmp_path: Path) -> None:
+    _write_cell(tmp_path / "a.json", _cell("a", topology=Topology.COLOCATED, duration_s=3600.0))
+    _write_cell(tmp_path / "b.json", _cell("b", topology=Topology.DISAGG, duration_s=3600.0))
+    (tmp_path / "corrupt.json").write_text("{")
+    report = CampaignReport(
+        n_cells_completed=1,
+        n_cells_failed=0,
+        total_duration_s=3600,
+        cost_usd=2.99,
+        pod_id="fixture",
+        completed_cell_ids=["b"],
+        pass_id="fixture-pass",
+        started_at=datetime(2026, 7, 13, 12),
+        ended_at=datetime(2026, 7, 13, 13),
+    )
+    expected = {"a", "b", "missing", "corrupt"}
+    out = write_summary(tmp_path, report, 2.99, expected_cell_ids=expected)
+    result = json.loads(out.read_text())
+    assert result["campaign_scope"]["cell_ids"] == ["b"]
+    assert result["study_scope"]["valid_cell_ids"] == ["a", "b"]
+    assert result["study_scope"]["corrupt_files"] == ["corrupt.json"]
+    assert result["study_scope"]["selected_grid_missing_cell_ids"] == ["missing"]
+    assert result["cost"]["total_usd"] is None
+    active = {Topology.COLOCATED: 1, Topology.DISAGG: 2}
+    report.completed_cell_ids = ["a", "b", "prior", "out-of-grid", "other-rate"]
+    for unit, rate, allocation in [
+        ("resource_hour", 5.98, 11.96),
+        ("active_device_hour", 2.99, 8.97),
+    ]:
+        basis = CellCostBasis(
+            rate_unit=unit, allocated_devices=2, active_devices_by_topology=active
+        )
+        provenance = CellCostAllocation(pass_id="fixture-pass", rate_usd=rate, basis=basis)
+        for cell_id, topology, cost in [
+            ("a", Topology.COLOCATED, provenance),
+            ("b", Topology.DISAGG, provenance),
+            ("prior", Topology.DISAGG, provenance.model_copy(update={"pass_id": "other-pass"})),
+            ("out-of-grid", Topology.DISAGG, provenance),
+            ("other-rate", Topology.DISAGG, provenance.model_copy(update={"rate_usd": 50.0})),
+        ]:
+            cell = _cell(cell_id, topology=topology, duration_s=3600.0)
+            cell.cost_allocation = cost
+            _write_cell(tmp_path / f"{cell_id}.json", cell)
+        result = json.loads(
+            write_summary(
+                tmp_path,
+                report,
+                rate,
+                cost_basis=basis,
+                expected_cell_ids=expected | {"prior", "other-rate"},
+            ).read_text()
+        )
+        assert result["cost"]["total_usd"] == pytest.approx(allocation)
+        assert result["cost"]["priced_cell_ids"] == ["a", "b"]
+        assert result["cost"]["billed_cost_usd"] is None
+    assert (
+        json.loads(write_summary(tmp_path, report, None, cost_basis=basis).read_text())["cost"][
+            "total_usd"
+        ]
+        is None
+    )

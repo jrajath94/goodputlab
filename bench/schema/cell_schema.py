@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from datetime import datetime
 from enum import StrEnum
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -81,6 +82,40 @@ class ThermalReading(BaseModel):
         return self.gpu_temp_c > self.THERMAL_WARN_C
 
 
+class CellCostBasis(BaseModel):
+    """Rate to allocate only the observed cell execution intervals."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    rate_unit: Literal["resource_hour", "active_device_hour"]
+    allocated_devices: int = Field(gt=0)
+    active_devices_by_topology: dict[Topology, int]
+
+    @model_validator(mode="after")
+    def validate_counts(self) -> CellCostBasis:
+        if any(
+            not 1 <= count <= self.allocated_devices
+            for count in self.active_devices_by_topology.values()
+        ):
+            raise ValueError("active-device counts must be between one and allocated devices")
+        return self
+
+    def device_multiplier(self, topology: Topology) -> int | None:
+        if self.rate_unit == "resource_hour":
+            return 1
+        return self.active_devices_by_topology.get(topology)
+
+
+class CellCostAllocation(BaseModel):
+    """Operator-supplied allocation basis persisted with a freshly executed cell."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    pass_id: str = Field(min_length=1)
+    rate_usd: float = Field(ge=0, allow_inf_nan=False)
+    basis: CellCostBasis
+
+
 class CellResult(BaseModel):
     """One measured cell."""
 
@@ -104,6 +139,7 @@ class CellResult(BaseModel):
     started_at: datetime
     duration_s: float = Field(ge=0.0)
     notes: list[str] = Field(default_factory=list)
+    cost_allocation: CellCostAllocation | None = None
 
     @property
     def has_thermal_warning(self) -> bool:
@@ -183,6 +219,8 @@ class CampaignResult(BaseModel):
 
 __all__ = [
     "CampaignResult",
+    "CellCostAllocation",
+    "CellCostBasis",
     "CellResult",
     "CellSpec",
     "Mix",

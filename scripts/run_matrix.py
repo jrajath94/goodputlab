@@ -187,14 +187,20 @@ def main(argv: list[str] | None = None) -> int:
         replay_factory=_build_replay_factory(),
         thermal=NvidiaSmiThermalSource(),
         matrix_spec=matrix_spec,
+        cost_basis=cfg.cost_basis,
     )
 
     # ---- preflight: cost + prompt/context, both before any request ----
     pending = matrix.all_cell_specs() if args.run_all else matrix.pending_cell_specs()
+    # Preflight is advisory. For device rates use the allocated device count
+    # as a conservative resource-hour equivalent, including idle devices.
+    preflight_rate = cfg.cost_per_hour_usd
+    if cfg.cost_basis is not None and cfg.cost_basis.rate_unit == "active_device_hour":
+        preflight_rate *= cfg.cost_basis.allocated_devices
     cost_pf = build_cost_preflight(
         pending=pending,
         n_total_cells=total_cells,
-        cost_per_hour_usd=cfg.cost_per_hour_usd,
+        cost_per_hour_usd=preflight_rate,
         output_dir=str(cfg.output_dir),
         smoke=cfg.smoke,
     )
@@ -251,7 +257,7 @@ def main(argv: list[str] | None = None) -> int:
         f"[run_matrix] done: {report.n_cells_completed} completed, "
         f"{report.n_cells_failed} failed, "
         f"duration={report.total_duration_s:.1f}s, "
-        f"cost=${report.cost_usd:.4f}",
+        f"pass wall time={(report.ended_at - report.started_at).total_seconds():.1f}s",
         flush=True,
     )
 
@@ -263,7 +269,11 @@ def main(argv: list[str] | None = None) -> int:
         return 3  # distinct exit code for "all failed / nothing to aggregate"
 
     try:
-        summary_path = write_summary(cfg.output_dir, report, cfg.cost_per_hour_usd)
+        summary_path = write_summary(
+            cfg.output_dir, report, cfg.cost_per_hour_usd,
+            expected_cell_ids={cell.cell_id for cell in matrix.all_cell_specs()},
+            cost_basis=cfg.cost_basis,
+        )
     except ValueError as exc:
         # write_summary() raises if no valid CellResult JSONs exist on disk.
         logger.error("summary write failed: %s", exc)

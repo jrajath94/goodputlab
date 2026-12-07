@@ -28,6 +28,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
+from uuid import uuid4
 
 from bench.cell_runner import (
     CellRunner,
@@ -37,7 +38,15 @@ from bench.cell_runner import (
     ThermalSource,
 )
 from bench.matrix_aggregator import CampaignReport
-from bench.schema.cell_schema import CellResult, CellSpec, Mix, Model, Topology
+from bench.schema.cell_schema import (
+    CellCostAllocation,
+    CellCostBasis,
+    CellResult,
+    CellSpec,
+    Mix,
+    Model,
+    Topology,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -93,11 +102,13 @@ class BenchMatrix:
         replay_factory: ReplayFactory,
         thermal: ThermalSource,
         matrix_spec: MatrixSpec | None = None,
+        cost_basis: CellCostBasis | None = None,
     ) -> None:
         self._cells_dir = Path(cells_dir)
         self._cells_dir.mkdir(parents=True, exist_ok=True)
         self._cost_per_hour = float(cost_per_hour_usd)
         self._pod_id = pod_id
+        self._cost_basis = cost_basis
         self._matrix_spec = matrix_spec or MatrixSpec()
         self._runner = CellRunner(
             client_factory=client_factory,
@@ -157,15 +168,26 @@ class BenchMatrix:
         self, specs: list[CellSpec], stop_on_unreconciled: bool = False
     ) -> CampaignReport:
         started = datetime.now(UTC)
-        n_completed = 0
-        n_failed = 0
+        pass_id = str(uuid4())
+        allocation = (
+            CellCostAllocation(
+                pass_id=pass_id, rate_usd=self._cost_per_hour, basis=self._cost_basis
+            )
+            if self._cost_basis is not None
+            else None
+        )
+        completed_cell_ids: list[str] = []
+        failed_cell_ids: list[str] = []
         total_duration_s = 0.0
         for spec in specs:
             try:
-                result = self._runner.run_cell(spec)
+                if allocation is None:
+                    result = self._runner.run_cell(spec)
+                else:
+                    result = self._runner.run_cell(spec, cost_allocation=allocation)
             except Exception:  # noqa: BLE001 — one cell's failure must not abort the sweep
                 logger.exception("cell %s failed", spec.cell_id)
-                n_failed += 1
+                failed_cell_ids.append(spec.cell_id)
                 if stop_on_unreconciled:
                     logger.error(
                         "cell %s raised — stopping sweep (stop_on_unreconciled). "
@@ -174,7 +196,7 @@ class BenchMatrix:
                     )
                     break
                 continue
-            n_completed += 1
+            completed_cell_ids.append(spec.cell_id)
             total_duration_s += result.duration_s
             if stop_on_unreconciled and not result.reconcile_passes:
                 logger.error(
@@ -188,8 +210,11 @@ class BenchMatrix:
         wall_s = (ended - started).total_seconds()
         cost_usd = (wall_s / 3600.0) * self._cost_per_hour
         return CampaignReport(
-            n_cells_completed=n_completed,
-            n_cells_failed=n_failed,
+            n_cells_completed=len(completed_cell_ids),
+            n_cells_failed=len(failed_cell_ids),
+            completed_cell_ids=completed_cell_ids,
+            failed_cell_ids=failed_cell_ids,
+            pass_id=pass_id,
             total_duration_s=total_duration_s,
             cost_usd=cost_usd,
             pod_id=self._pod_id,
